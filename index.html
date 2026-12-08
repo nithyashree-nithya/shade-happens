@@ -1,0 +1,420 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Shade Happens</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;700&display=swap">
+<style>
+/* layout: single column consultation: photos, questions, shade card, routine, chat */
+:root{--bg:#f4f5f3;--card:#fff;--fg:#1f2524;--mute:#5d6866;--line:#d8ddda;--accent:#1f6f68;--on:#fff;--soft:#e4efec;--warn:#8a4b0f;--warnbg:#fbf0e2;
+--display:'Fraunces',Georgia,serif;--body:'Figtree',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131817;--card:#1c2322;--fg:#e8eeec;--mute:#9dabA8;--line:#313c3a;--accent:#6cc4b9;--on:#0c1514;--soft:#223432;--warn:#f0bd85;--warnbg:#35281a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131817;--card:#1c2322;--fg:#e8eeec;--mute:#9daba8;--line:#313c3a;--accent:#6cc4b9;--on:#0c1514;--soft:#223432;--warn:#f0bd85;--warnbg:#35281a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:760px;margin:0 auto;padding-block:28px 56px;display:grid;gap:18px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px}h2{font-size:21px}h3{font-size:16px}
+p{margin:0}.mute{color:var(--mute);font-size:13.5px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px;min-width:0}
+.scale{display:grid;grid-template-columns:repeat(6,1fr);height:30px;border-radius:8px;overflow:hidden;margin-top:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.photo{display:grid;gap:8px;align-content:start;min-width:0}
+canvas{width:100%;border-radius:10px;cursor:crosshair;touch-action:manipulation}
+input[type=file]{max-width:100%;font:inherit}
+button{font:500 14px var(--body);border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700;padding:12px 22px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:7px;min-width:0}
+legend{font-weight:700;padding:0;margin-bottom:7px}
+.chip input{position:absolute;opacity:0}
+.chip span{display:block;border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.chip input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.chip{position:relative}
+.dot{display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);vertical-align:middle}
+.big{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.big .sw{width:76px;height:76px;border-radius:14px;border:1px solid var(--line)}
+ul{list-style:none;padding:0;margin:0}
+li.item{border-top:1px solid var(--line);padding:11px 0;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+li.item>*{min-width:0}li.item b{font-weight:700}li.item .price{font-variant-numeric:tabular-nums;text-align:right}
+li.item p{grid-column:1/-1}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 13px;font-size:14px}
+.tag{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;padding:11px 14px;background:var(--soft)}
+.msg.me{background:transparent;border:1px solid var(--line);justify-self:end}
+#log{display:grid;gap:9px}
+textarea,input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px}
+a{color:var(--accent)}
+details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:700;padding:4px 0}
+.num{font:inherit;width:100px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px}
+li.item .links{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px}
+</style>
+<main>
+<header>
+<h1>Shade Happens</h1>
+<p class="mute">Add a face photo and a hand photo, answer a few questions, and get a starting foundation shade, makeup colours and a simple routine with products sold in India.</p>
+<div class="scale" id="scale" aria-hidden="true"></div>
+</header>
+
+<section>
+<h2>1. Your photos</h2>
+<p class="mute">Stand facing a window in daylight, with no makeup, filter or flash. After adding a photo, <b>tap 2 or 3 spots of bare skin</b>: jaw and cheek on the face, back of the hand. Avoid shine, shadow, hair and pimples.</p>
+<div class="two">
+<div class="photo"><h3>Face</h3><input type="file" id="f-face" accept="image/*"><canvas id="c-face" hidden></canvas><div class="row" id="s-face"></div></div>
+<div class="photo"><h3>Hand</h3><input type="file" id="f-hand" accept="image/*"><canvas id="c-hand" hidden></canvas><div class="row" id="s-hand"></div></div>
+</div>
+<p class="mute">Better accuracy (optional): hold white paper in the photo, press this, then tap the paper.</p>
+<div class="row"><button id="wb" type="button" aria-pressed="false">Correct lighting with white paper</button><span class="mute" id="wbmsg"></span></div>
+<p class="mute">No good photo? Pick your depth here instead.</p>
+<div class="row" id="manual"></div>
+</section>
+
+<section>
+<h2>2. About your skin</h2>
+<form id="quiz" style="display:grid;gap:18px"></form>
+<fieldset><legend>Your budget</legend><div class="row"><label class="chip"><input type="radio" name="bmode" id="bmode-none" value="none" checked><span>No limit</span></label><label class="chip"><input type="radio" name="bmode" id="bmode-each" value="each"><span>Per product</span></label><label class="chip"><input type="radio" name="bmode" id="bmode-total" value="total"><span>Overall total</span></label></div><div class="row" id="bfields"><label id="bminw">Min ₹ <input class="num" type="number" id="bmin" min="0" step="50" inputmode="numeric"></label><label><span id="bmaxl">Max ₹</span> <input class="num" type="number" id="bmax" min="0" step="100" inputmode="numeric"></label></div><div class="row" id="kitw"><label class="chip"><input type="radio" name="kit" id="kit-Skincare" value="Skincare and makeup" checked><span>Skincare and makeup</span></label><label class="chip"><input type="radio" name="kit" id="kit-Skincare" value="Skincare only"><span>Skincare only</span></label><label class="chip"><input type="radio" name="kit" id="kit-Makeup" value="Makeup only"><span>Makeup only</span></label></div></fieldset>
+<label for="allergy"><b>Allergies, current products or anything else</b> <span class="mute">(optional)</span></label>
+<input type="text" id="allergy" maxlength="300" placeholder="e.g. fragrance irritates me">
+<div class="row"><button class="main" id="go" type="button">Show my results</button><span class="note" id="err" hidden role="alert"></span></div>
+</section>
+
+<div id="results" hidden style="display:grid;gap:18px"></div>
+
+<section id="finder">
+<h2>3. What are you looking for?</h2>
+<p class="mute">Type your area of interest, such as "foundation 500 to 1500", "blush", "eyeshadow" or "all makeup". Results use your skin depth, undertone, answers and budget. Leave Min and Max empty to use your step 2 budget.</p>
+<form id="fform" style="display:grid;gap:10px">
+<input type="text" id="fq" maxlength="100" aria-label="What are you looking for" placeholder="e.g. nude lipstick">
+<div class="row" id="fchips"></div>
+<div class="row"><label>Min ₹ <input class="num" type="number" id="fmin" min="0" step="50" inputmode="numeric"></label><label>Max ₹ <input class="num" type="number" id="fmax" min="0" step="50" inputmode="numeric"></label><button class="main" type="submit">Find products</button></div>
+</form>
+<div id="fout" aria-live="polite" style="display:grid;gap:12px"></div>
+</section>
+
+<section id="advisor" hidden>
+<h2>4. Ask your advisor</h2>
+<p class="mute" id="advmsg">Claude reads your results and answers on your own Claude account.</p>
+<label class="row" id="photoopt" hidden><input type="checkbox" id="sendph"> Send my photos to Claude too, so it can look at them</label>
+<div id="log" aria-live="polite"></div>
+<div class="row"><button class="main" id="review" type="button">Get my personal review</button><button id="stop" type="button" hidden>Stop</button></div>
+<textarea id="ask" rows="2" placeholder="Ask a follow-up: a wedding look, a cheaper option, how to layer these…" aria-label="Your question"></textarea>
+<div class="row"><button id="send" type="button">Send question</button></div>
+</section>
+
+<p class="mute">This is cosmetic guidance, not medical advice. Camera colour varies with light and phone, so swatch any shade on your jaw in daylight before buying. Patch test new skincare for 24 hours. Prices were checked on 4–5 December 2026 on brand or retailer pages and may change; some shades sell out. Photos are read inside your browser and only leave it if you tick the box to send them to Claude.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DEPTH=["Fair","Light","Medium (wheatish)","Tan","Deep","Rich deep"];
+const DHEX=["#f1d3bd","#e2b99a","#c9976f","#a97650","#825539","#573726"];
+DHEX.forEach(h=>{const d=document.createElement("div");d.style.background=h;$("scale").append(d)});
+
+/* colour maths */
+function lab([r,g,b]){const l=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92};r=l(r);g=l(g);b=l(b);
+ const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+ const x=f((r*.4124+g*.3576+b*.1805)/.95047),y=f(r*.2126+g*.7152+b*.0722),z=f((r*.0193+g*.1192+b*.9505)/1.08883);
+ return{L:116*y-16,a:500*(x-y),b:200*(y-z)}}
+const ita=c=>Math.atan2(c.L-50,c.b)*180/Math.PI;
+const depthOf=i=>i>55?0:i>41?1:i>28?2:i>10?3:i>-30?4:5;
+const hex=c=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+const clamp=v=>Math.max(0,Math.min(255,v));
+
+/* photos */
+const P={face:{pts:[],img:null,file:null},hand:{pts:[],img:null,file:null}};
+let white=null,wbMode=false,manual=null;
+const corrected=rgb=>{if(!white)return rgb;const m=(white[0]+white[1]+white[2])/3;return rgb.map((v,i)=>clamp(v*m/Math.max(white[i],1)))};
+const mean=k=>{const p=P[k].pts;if(!p.length)return null;return corrected([0,1,2].map(i=>p.reduce((s,q)=>s+q.rgb[i],0)/p.length))};
+function draw(k){const o=P[k],c=$("c-"+k),x=c.getContext("2d");x.drawImage(o.img,0,0,c.width,c.height);
+ for(const p of o.pts){x.beginPath();x.arc(p.x,p.y,11,0,7);x.lineWidth=5;x.strokeStyle="#000";x.stroke();x.lineWidth=2.5;x.strokeStyle="#fff";x.stroke()}
+ const s=$("s-"+k);s.textContent="";const m=mean(k);
+ if(!m){s.textContent="Tap the photo on bare skin.";return}
+ const d=document.createElement("span");d.className="dot";d.style.background=hex(m);
+ const t=document.createElement("span");t.textContent=`${o.pts.length} spot${o.pts.length>1?"s":""}, ${DEPTH[depthOf(ita(lab(m)))]}`;
+ const b=document.createElement("button");b.type="button";b.textContent="Clear spots";b.onclick=()=>{o.pts=[];draw(k)};s.append(d,t,b);if(Math.max(...m)>240)s.append(Object.assign(document.createElement("span"),{className:"note",textContent:"This spot looks overexposed, so shades may come out too light. Retake in softer daylight or pick your depth below."}))}
+function patch(k,px,py){const o=P[k],c=$("c-"+k);const t=document.createElement("canvas");t.width=c.width;t.height=c.height;const x=t.getContext("2d");x.drawImage(o.img,0,0,t.width,t.height);
+ const r=7,d=x.getImageData(Math.max(0,px-r),Math.max(0,py-r),2*r+1,2*r+1).data,ch=[[],[],[]];
+ for(let i=0;i<d.length;i+=4)if(d[i+3]>200)for(let j=0;j<3;j++)ch[j].push(d[i+j]);
+ return ch[0].length?ch.map(a=>a.sort((p,q)=>p-q)[a.length>>1]):null}
+for(const k of["face","hand"]){
+ $("f-"+k).onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const c=$("c-"+k),s=Math.min(1,700/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);P[k]={pts:[],img:im,file:f};c.hidden=false;draw(k)};
+  im.onerror=()=>{$("s-"+k).textContent="This file could not be opened. Try a JPG or PNG."};im.src=u};
+ $("c-"+k).onclick=e=>{const c=e.target,r=c.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*c.width/r.width),y=Math.round((e.clientY-r.top)*c.height/r.height);
+  const rgb=patch(k,x,y);if(!rgb)return;
+  if(wbMode){if(Math.min(...rgb)<90){$("wbmsg").textContent="That spot is too dark to be white paper. Tap the paper.";return}
+   white=rgb;setWb(false);$("wbmsg").textContent="Lighting corrected. Use photos taken in the same light.";}
+  else{P[k].pts.push({x,y,rgb});if(P[k].pts.length>3)P[k].pts.shift()}
+  for(const n of["face","hand"])if(P[n].img)draw(n)}}
+function setWb(v){wbMode=v;$("wb").setAttribute("aria-pressed",v);$("wb").textContent=v?"Now tap the white paper (press to cancel)":"Correct lighting with white paper"}
+$("wb").onclick=()=>setWb(!wbMode);
+DEPTH.forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<span class="dot" style="background:${DHEX[i]}"></span> ${n}`;b.setAttribute("aria-pressed","false");
+ b.onclick=()=>{manual=manual===i?null:i;[...$("manual").children].forEach((c,j)=>{c.setAttribute("aria-pressed",j===manual);c.style.borderColor=j===manual?"var(--accent)":"";c.style.background=j===manual?"var(--soft)":""})};$("manual").append(b)});
+
+/* questions */
+const Q=[
+ ["type","How does your skin feel by afternoon?",["Oily all over","Oily T-zone only","Comfortable","Tight or flaky"]],
+ ["concern","Main concerns (pick up to 2)",["Pimples","Dark spots or tan","Dullness","Large pores","Dryness","Fine lines","None"],true],
+ ["sens","Does your skin sting or turn red with new products?",["Often","Sometimes","Rarely"]],
+ ["age","Your age",["Under 18","18–29","30–44","45+"]],
+ ["med","Does any of these apply?",["Pregnant or breastfeeding","Using prescription skin medicine","Painful, deep acne","None of these"],true],
+ ["vein","Wrist veins in daylight look",["Blue or purple","Green","A mix / can't tell"]],
+ ["metal","Which jewellery suits you more?",["Silver","Gold","Both"]],
+ ["sun","In strong sun you",["Burn or turn pink","Burn, then tan","Tan easily"]],
+ ["finish","Preferred makeup finish",["Matte","Natural / dewy"]],
+ ["lip","Your natural lip colour",["Pale pink","Rosy or medium","Brown or pigmented","Two-toned"]],
+ ["nudelook","How do you like a nude lipstick?",["Soft","Balanced","Deeper and defined"]]];
+Q.forEach(([k,label,opts,multi])=>{const f=document.createElement("fieldset"),l=document.createElement("legend"),r=document.createElement("div");l.textContent=label;r.className="row";
+ opts.forEach((o,i)=>{const w=document.createElement("label");w.className="chip";w.innerHTML=`<input type="${multi?"checkbox":"radio"}" name="${k}" id="${k}${i}" value="${o}"><span>${o}</span>`;r.append(w)});
+ f.append(l,r);$("quiz").append(f)});
+$("quiz").onsubmit=e=>e.preventDefault();
+$("quiz").onchange=e=>{const t=e.target;if(t.type!=="checkbox")return;const all=[...$("quiz").querySelectorAll(`[name=${t.name}]`)];
+ const none=v=>v.startsWith("None");if(t.checked){all.forEach(c=>{if(c!==t&&(none(t.value)||none(c.value)))c.checked=false});
+ if(t.name==="concern"&&all.filter(c=>c.checked).length>2)t.checked=false}};
+const answers=()=>{const a={};Q.forEach(([k,,,m])=>{const v=[...$("quiz").querySelectorAll(`[name=${k}]:checked`)].map(i=>i.value);a[k]=m?v:v[0]});return a};
+try{const s=JSON.parse(localStorage.getItem("ssa")||"null");if(s){for(const[k,v]of Object.entries(s))[].concat(v).forEach(x=>{const i=[...$("quiz").querySelectorAll(`[name=${k}]`)].find(n=>n.value===x);if(i)i.checked=true})}}catch(e){}
+
+/* analysis */
+function analyse(a){const fm=mean("face"),hm=mean("hand"),base=fm||hm;
+ let depth=manual,col=null,hue=null;
+ if(base){col=base;const c=lab(base);if(depth===null)depth=depthOf(ita(c));hue=Math.atan2(c.b,c.a)*180/Math.PI}
+ let s=0,n=[];
+ if(hm||fm){const hs=[fm,hm].filter(Boolean).map(m=>{const c=lab(m);return Math.atan2(c.b,c.a)*180/Math.PI});const h=hs.reduce((x,y)=>x+y)/hs.length;
+  const v=h<48?-1:h>60?1:0;s+=v*1.2;n.push("photo reads "+["cool","neutral","warm"][v+1])}
+ const add=(v,map,name)=>{if(v in map){s+=map[v]*.8;if(map[v])n.push(name+" suggests "+(map[v]>0?"warm":"cool"))}};
+ add(a.vein,{"Blue or purple":-1,"Green":1,"A mix / can't tell":0},"veins");
+ add(a.metal,{Silver:-1,Gold:1,Both:0},"jewellery");
+ add(a.sun,{"Burn or turn pink":-.7,"Burn, then tan":0,"Tan easily":.5},"sun reaction");
+ const tone=s>.7?"Warm":s<-.7?"Cool":"Neutral";
+ let gap=null;if(fm&&hm)gap=depthOf(ita(lab(hm)))-depthOf(ita(lab(fm)));
+ return{depth,tone,col:col?hex(col):DHEX[depth],why:n,gap,hasPhoto:!!base,face:fm&&hex(fm),hand:hm&&hex(hm)}}
+
+/* catalogue. prices as listed on brand or shop pages 4–5 Dec 2026; shade, depth and finish matching are estimates */
+const COLOURS={Cool:{blush:["Rose pink","#d9728a","Berry","#a8446a"],lip:["Mauve","#a96472","Blue-red","#b0122f","Plum","#7b2d52"],eye:["Taupe","#8d7b72","Plum","#6e425c","Soft silver","#b9b8bf"]},
+ Neutral:{blush:["Dusty rose","#c9787a","Soft peach","#e0917a"],lip:["Rosy nude","#b4706a","True red","#b81d24","Terracotta","#a9533f"],eye:["Champagne","#cdb08a","Soft brown","#8a634d","Rose gold","#bd8576"]},
+ Warm:{blush:["Peach","#e8906a","Coral","#dd6b55"],lip:["Caramel nude","#ad6c52","Brick red","#9c3326","Coral","#d2604c"],eye:["Gold","#bd9445","Bronze","#8f5f35","Warm brown","#6f452f"]}};
+const names=l=>l.filter((v,i)=>i%2===0).join(" or ").toLowerCase();
+const GLOW=["pearl or icy pink","champagne","champagne gold","gold or rose gold","bronze gold","deep bronze gold"];
+const CAT=[];
+/* c=category n=name lo,hi=price u=link; o: f=family d=[depth range] t=undertones sh=[cool,neutral,warm] per depth, fin=finish, sk=skin types, strong, so=sold out */
+const add=(c,n,lo,hi,u,o={})=>CAT.push({c,n,lo,hi,u,...o});
+const SB="https://swissbeauty.in/collections/available-products",SP="https://swissbeauty.in/products/",SG="https://www.sugarcosmetics.com/collections/all",MY="https://www.maybelline.co.in/all-products/",LK="https://www.lakmeindia.com/products/",TI="https://www.tirabeauty.com/product/",DK="https://www.dotandkey.com/products/",MN="https://beminimalist.co/products/",MB="https://beminimalist.co/collections/best-sellers/products/",DC="https://www.tirabeauty.com/brand/the-derma-co";
+const US="https://us.sugarcosmetics.com/products/",CRAYON="https://www.sugarcosmetics.com/products/matte-as-hell-crayon-lipstick",SS=MY+"lips/lipstick/superstay-matte-ink",MG="https://www.maybelline.co.in/makeup-tips/lip-makeup/perfect-nude-lipstick-for-indian-skin-tones";
+/* foundation */
+const FIT=[["115 Ivory","115 Ivory","128 Warm Nude"],["220 Natural Beige","220 Natural Beige","128 Warm Nude"],["220 Natural Beige","230 Natural Buff","230 Natural Buff"],["310 Sun Beige","310 Sun Beige","312 Golden"],["330 Toffee","330 Toffee","332 Golden Caramel"],["340 Cappuccino","340 Cappuccino","340 Cappuccino"]];
+add("foundation","Maybelline Fit Me Matte + Poreless Foundation",649,649,MY+"face/foundation/fit-me-foundation",{sh:FIT,fin:"matte",sk:["oily","normal"]});
+add("foundation","Kay Beauty Hydrating Foundation",945,945,"https://www.kaybeauty.com/products/kay-beauty-hydrating-foundation",{sh:[["100P","110N","105Y"],["115P","110N","120Y"],["140P","135N","130Y"],["160P","150N","155Y"],["185P","175N","180Y"],["185P","195N","190Y"]],fin:"dewy",sk:["dry","normal"],note:"20 shades. Reading P, N and Y as pink, neutral and yellow is my assumption."});
+add("foundation","Lakmé 9to5 Primer + Matte Perfect Cover, 15 ml mini",284,284,LK+"lakme-9to5-primer-matte-perfect-cover-foundation-mini",{sh:[["Cool Ivory","Cool Ivory","Warm Creme"],["Cool Rose","N200 Neutral Nude","W180 Warm Natural"],["Cool Rose","N200 Neutral Nude","W240 Warm Beige"],["Neutral Medium","Neutral Medium","Warm Sand"]],fin:"matte",sk:["oily","normal"],so:1});
+add("foundation","Sugar Ace Of Face Foundation Stick",1079,1199,"https://www.sugarcosmetics.com/collections/foundation-bb-cream/products/ace-of-face-foundation-stick",{sh:[["15 Cappuccino","15 Cappuccino","10 Latte"],["15 Cappuccino","17 Raf","10 Latte"],["35 Frappe","20 Galão","27 Vienna"],["35 Frappe","35 Frappe","30 Chococcino"],["40 Breve","37 Freddo","40 Breve"]],fin:"matte",sk:["oily","normal"]});
+add("foundation","M.A.C Studio Fix Fluid SPF 15, 30 ml",3400,3400,TI+"m-a-c-studio-fix-fluid-spf-15-foundation-nc42-30-ml-7593400",{sh:[["NW10","NW10",null],["NW15",null,null],[null,null,"C3.5"],[null,"NC41","NC42"],[null,"N6","NC46"]],fin:"matte",sk:["oily","normal"]});
+add("foundation","Estée Lauder Double Wear Matte SPF 10, 30 ml",4600,4600,TI+"estee-lauder-double-wear-stay-in-place-foundation-spf10-1c0-shell-30-ml-8714229",{sh:[["1C0 Shell","1C0 Shell","1W1 Bone"],[null,"1N2 Ecru",null],["3C2 Pebble","3N2 Wheat","3N2 Wheat"],[null,"4N1 Shell Beige","4N1 Shell Beige"],[null,null,"4W4 Hazel"]],fin:"matte",sk:["oily","normal"],note:"36 shades; only some were visible to me."});
+add("foundation","Sugar Ace Of Face Dewy Foundation",699,799,SG,{fin:"dewy",sk:["dry","normal"]});
+add("foundation","L'Oréal Paris Infallible Cushion Foundation, 11 g",1061,1249,TI+"l-oreal-paris-infallible-cushion-foundation-24hr-full-coverage-300-11-g-8774894",{fin:"dewy",sk:["dry","normal"]});
+[["Flawless Complexion Foundation",149,229],["Daily Wear Lightweight Foundation",214,329],["High Performance Foundation",279,429],["Primer + Foundation Mousse",324,499],["Airbrush Waterproof Foundation",389,599]].forEach(([n,l,h])=>add("foundation","Swiss Beauty "+n,l,h,SB,{note:"Lower price is with a coupon."}));
+add("foundation","Lakmé 9to5 Hya Skin Tint",284,299,LK+"lakme-9-to-5-hya-skin-tint",{fin:"dewy",sk:["dry","normal"],so:1});
+/* concealer, primer, compact */
+add("concealer","Maybelline Fit Me Concealer",599,599,MY+"face/concealer/fit-me-concealer",{sh:[["Fair","Fair","Light"],["Light","Light","Sand"],["Medium","Sand","Honey"],["Honey","Honey","Golden"],["Deep","Caramel","Caramel"],["Café","Café","Café"]]});
+add("concealer","M.A.C Studio Fix 36Hr Concealer, 7 ml",2700,2700,TI+"m-a-c-studio-fix-36hr-smooth-angles-concealer-nc42-7-ml-8878027",{sh:[["NW10","NW10",null],[null,null,"NC25"],[null,null,"NC30"],["NW35",null,"NC40"],[null,null,"NC44"]]});
+add("concealer","Swiss Beauty Perfect Liquid Concealer",162,249,SB);
+add("concealer","Lakmé Vit C Superglow Concealer",285,300,LK+"lakme-makeup-skincare-vit-c-superglow-concealer",{so:1});
+add("primer","Maybelline Fit Me Matte Poreless Primer",619,619,MY+"face/prime-and-set/fit-me-primer",{fin:"matte",sk:["oily","normal"]});
+add("primer","Maybelline Fit Me Dewy Smooth Primer",619,619,MY+"face/prime-and-set/fit-me-primer",{fin:"dewy",sk:["dry","normal"]});
+add("primer","Swiss Beauty Oil-Free Makeup Primer",259,399,SB,{fin:"matte",sk:["oily","normal"]});
+add("primer","Swiss Beauty Highlighting Primer",279,429,SB,{fin:"dewy",sk:["dry","normal"]});
+add("primer","Sugar Base Of Glory Pore Minimizing Primer",782,869,SG,{fin:"matte",sk:["oily","normal"]});
+add("primer","Sugar Aquaholic Priming Moisturizer",699,699,SG,{fin:"dewy",sk:["dry","normal"]});
+add("compact","Swiss Beauty Oil Control Compact",259,399,SB,{fin:"matte",sk:["oily","normal"]});
+add("compact","Lakmé VitC Superglow Compact",309,325,LK+"lakme-makeup-skincare-vitc-superglow-skin-perfecting-compact",{so:1});
+add("compact","Lakmé 9to5 Hya Glam Blot Powder",664,699,LK+"lakme-9to5-hya-glam-instant-set-blot-powder-with-hyaluronic-acid",{so:1});
+/* lipstick */
+const sh=(f,n,lo,hi,u,d,t,note,fin="matte",extra={})=>add("lipstick",n,lo,hi,u,{f,d,t,note,fin,...extra});
+const sg="Sugar Matte As Hell Crayon ";
+const NYK="https://www.lakmeindia.com/blogs/news/nude-lipsticks-that-wont-wash-you-out";
+const rv=(text,url,label)=>({rv:[text,url,label]});
+const nd=(n,lo,hi,u,d,t,extra={},fin="matte")=>sh("nude",n,lo,hi,u,d,t,extra.note||"",fin,extra);
+nd(sg+"11 Elle Woods (brown nude)",617,949,CRAYON,[2,3],"NW");
+nd(sg+"20 Buffy Summers (warm nude)",617,949,CRAYON,[2,3],"W");
+nd(sg+"19 Emma Woodhouse (earthy brown nude)",617,949,CRAYON,[3,4],"NW");
+nd(sg+"26 Vianne Rocher (deep chocolate nude)",617,949,CRAYON,[4,5],"NCW");
+nd(sg+"04 Holly Golightly (peach nude)",617,949,CRAYON,[1,2],"NW",{so:1,...rv("One wheatish reviewer found the peach tone flattering and noted it is a light colour.","https://highongloss.com/sugar-matte-as-hell-crayon-lipstick-04-holly-golightly-swatches-review/","High On Gloss")});
+nd("Maybelline Superstay Matte Ink 65 Seductress",699,699,SS,[0,1],"CN",{note:"Nykaa listed ₹439 but showed this shade out of stock."});
+const GUIDE=rv("Maybelline's own suggestion for this skin group, not an independent review.",MG,"Maybelline guide");
+nd("Maybelline Color Sensational Creamy Matte Clay Crush",null,null,MG,[0,1],"NW",GUIDE);
+nd("Maybelline Color Sensational Creamy Matte Nude Nuance",null,null,MG,[0,1],"CN",GUIDE);
+nd("Maybelline Sensational Liquid Matte Sensationally Me",null,null,MG,[2,3],"NW",GUIDE);
+nd("Lakmé Forever Matte Liquid Lip Nude Twist",315,450,TI+"lakme-forever-matte-liquid-lip-color---nude-twist-56ml-dr-paak_etn",[1,2],"NW",rv("Reviewers mostly place it on light to medium skin; one says fair to dusky, and one found it darker than expected.","https://www.purplle.com/product/lakme-forever-matte-liquid-lip-colour-nude-twist-5-6-ml/reviews","Purplle reviews"));
+nd("M.A.C MACximal Matte Velvet Teddy",2550,2550,TI+"m-a-c-matte-lipstick-velvet-teddy-3g-7578479",[1,2],"NW",rv("An NC35 reviewer rates it for light to medium skin and says it can dull deeper skin (beyond NC42). An NC40 reviewer liked it but said it can look flat without gloss or blush.","https://makeupandbeauty.com/mac-velvet-teddy-lipstick-review-swatch-fotd/","Makeup and Beauty review"));
+const SM="Link is Sugar's US site.";
+nd("Sugar Smudge Me Not 13 Wooed By Nude (peach nude)",null,null,US+"sugar-smudge-me-not-liquid-lipstick-13-wooed-by-nude-peach-nude",[0,2],"W",{note:SM,...rv("One reviewer found it suited all skin tones. I rank it cautiously for deeper skin because it is a peach nude.","https://www.brideeveryday.com/sugar-smudge-me-not-liquid-lipstick-wooed-by-review-swatches/","Bride Everyday review")});
+nd("Sugar Smudge Me Not 03 Tan Fan (mauve nude)",null,null,US+"smudge-me-not-liquid-lipstick-03-tan-fan-mauve-nude",[1,2],"CN",{note:SM});
+nd("Sugar Smudge Me Not 16 Bare Flair (rose brown)",null,null,US+"sugar-smudge-me-not-liquid-lipstick-16-bare-flair-rose-brown",[2,4],"CN",{note:SM});
+nd("Sugar Smudge Me Not 49 Nude Mood (brown nude)",null,null,US+"smudge-me-not-liquid-lipstick-49-nude-mood-brown-nude-with-pink-undertone",[2,4],"CN",{note:SM});
+const LG=rv("Lakmé's own pick for this depth, not an independent review.",NYK,"Lakmé guide");
+[["9to5 Powerplay Mauve Matter",[0,1],"CN"],["Forever Matte Liquid Lip Coral Sense",[1,2],"NW"],["Absolute Beyond Matte Lip Nude Nectar",[2,3],"W"],["Unreal 3D Slim Bullet Nude Bae",[3,4],"NW"],["Unreal 3D Slim Bullet British Brown",[3,4],"NW"],["9to5 Powerplay Liquid Lip Strong Espresso",[4,5],"NW"],["9to5 Powerplay Liquid Lip Beachy Nude",[4,5],"CNW"]].forEach(([n,d,t])=>nd("Lakmé "+n,null,null,NYK,d,t,LG));
+sh("brown","Maybelline Superstay Matte Ink Voyager (deep red-brown)",439,699,SS,[2,5],"CNW","₹439 was Nykaa's price for the range.","matte",rv("Reviewers describe a deep burgundy-brown that suits darker skin and covers pigmented lips. It is bold, not a quiet nude.","https://knowyourmakeupblog.wordpress.com/2018/02/02/maybelline-superstay-matte-ink-liquid-lipstick-voyager-review-swatches-of-all-shades-lotd/","Know Your Makeup review"));
+sh("pink",sg+"22 Donna Pinciotti (magenta pink)",617,949,CRAYON,[1,5],"CN");sh("pink","Maybelline Superstay Matte Ink 15 Lover",439,699,SS,[0,3],"CN","₹439 was Nykaa's price for the range.");
+sh("red",sg+"10 Cherry Darling",617,949,CRAYON,[0,5],"CN");sh("red","Maybelline Superstay Matte Ink 20 Pioneer",439,699,SS,[0,5],"CN","₹439 was Nykaa's price for the range.");sh("red","Lakmé 9to5 Powerplay Matte Red Rust",618,650,LK+"lakme-9to5-primer-matte-lipstick",[2,5],"NW","","matte",{so:1});sh("red","Lakmé Forever Matte Lipstick Red Blaze",332,375,LK+"lakme-cushion-matte",[0,5],"NW","","matte",{so:1});
+sh("coral",sg+"16 Claire Underwood (burnt orange)",617,949,CRAYON,[1,4],"W");sh("coral",sg+"36 Veronica Mars (brown burnt orange)",617,949,CRAYON,[2,5],"NW");
+sh("brown",sg+"19 Emma Woodhouse (earthy brown)",617,949,CRAYON,[2,5],"NW");sh("brown",sg+"08 Jackie Brown (reddish brown)",617,949,CRAYON,[2,5],"NW");sh("brown",sg+"26 Vianne Rocher (deep chocolate)",617,949,CRAYON,[3,5],"NCW");
+sh("berry",sg+"24 Rachel Berry (deep berry)",617,949,CRAYON,[2,5],"C");sh("berry",sg+"13 Murphy Brown (chocolate burgundy)",617,949,CRAYON,[3,5],"CN");
+[["Pure Matte Lipstick (30 shades)",149,229,"matte"],["Pure Lustre Lipstick (12 shades)",227,349,"dewy"]].forEach(([n,l,h,fin])=>add("lipstick","Swiss Beauty "+n,l,h,SB,{fin,any:1}));
+/* blush, highlighter, eyes */
+[["Cream It Up Blush",194,299,"cream-it-up-blusher","dewy"],["Cloud Whip Blush",194,299,"cloud-whip-blush"],["Softy Blush",227,349,"swiss-beauty-softy-blush"],["Cheek-A-Boo 3-in-1 Face Palette",227,349,"cheek-a-boo-face-palette-with-blusher-contour-and-highlighter-palette"],["Ultra Blush Palette",389,599,"ultra-blush-palette-swiss-beauty-cosmetics"],["Select Here To Bloom Liquid Blush",384,590,"select-here-to-bloom-liquid-blush","dewy"]].forEach(([n,l,h,u,fin])=>add("blush","Swiss Beauty "+n,l,h,SP+u,{fin}));
+const BL="https://www.sugarcosmetics.com/collections/face-blush";add("blush","Sugar Ultra HD Blush",161,249,BL);add("blush","Sugar Contour De Force Mini Blush",375,375,BL);add("blush","Sugar Cloud Nine Niacinamide Glow Blush",599,599,BL,{fin:"dewy"});
+add("blush","Lakmé Facelift MultiSlayer Blush Stick",854,899,LK+"lakme-facelift-multislayer-blush-stick",{so:1});add("blush","Huda Beauty Baby Blush Duo Kit, Mild Mocktail",2450,2450,TI+"huda-beauty-baby-blush-duo-kit-2026-mild-mocktail-2-pcs-10009620",{note:"I couldn't see the shade colours; check them on the page."});
+[["Drop Glow Liquid Highlighter",292,449,"drop-glow-liquid-highlighter-swiss-beauty-cosmetics"],["Softy Highlighter",227,349,"swiss-beauty-softy-highlighter"],["Select Here To Shine Liquid Highlighter",384,590,"select-here-to-shine-liquid-highlighter"],["Born To Bloom Blush + Highlighter",518,690,"born-to-bloom-blush-highlighter"]].forEach(([n,l,h,u])=>add("highlighter","Swiss Beauty "+n,l,h,SP+u));
+add("highlighter","Sugar Bling Leader Strobe Cream",499,499,SG);add("highlighter","Lakmé MultiSlayer Highlighter Stick",854,899,LK+"lakme-facelift-multislayer-highlighter-stick",{so:1});
+add("eyeshadow","Swiss Beauty Awaken Eyeshadow Palette",227,349,SB);add("eyeshadow","Swiss Beauty Limitless Eyeshadow Palette",324,499,SB);add("eyeshadow","Swiss Beauty 36-Colour Eyeshadow Palette",779,1199,SB);add("eyeshadow","Sugar Blend The Rules Eyeshadow Palette",625,1249,SG);add("eyeshadow","Maybelline The Blushed Nudes Palette",905,950,MY+"eyes/eye-shadow/the-blushed-nudes-palette",{d:[0,5],t:"CN"});
+add("kajal","Sugar Twist And Shout Fadeproof Kajal",425,425,"https://www.sugarcosmetics.com/products/twist-and-shout-fadeproof-kajal");add("kajal","Lakmé Eyeconic Kajal",214,225,LK+"lakme-eyeconic-kajal-with-intense-pigments-waterproof-24-hour-wear-sparkling-black-0-35-g",{so:1});add("kajal","Lakmé 9-5 Eyeconic Smokey Kajal",333,350,LK+"lakme-9-5-eyeconic-smokey-kajal",{so:1});add("kajal","Lakmé Eyeconic Liquid Eyeliner",309,325,LK+"lakme-eyeconic-liquid-eyeliner",{so:1});
+add("mascara","Sugar Blacklash Volumizing Mascara",499,499,SG);add("mascara","Sugar Bold Unfold Waterproof Mascara",599,599,SG);add("mascara","Lakmé Eyeconic Curling Mascara",379,399,LK+"lakme-9-to-5-eyeconic-curling-mascara-with-d-panthenol-smudgeproof-black-6-ml",{so:1});
+/* skincare */
+const O=["oily"],ON=["oily","normal"],DN=["dry","normal"];
+add("sunscreen","Minimalist SPF 50 Sunscreen, 30 g",224,224,MN+"multi-vitamin-spf-50",{sk:DN});add("sunscreen","Minimalist Light Fluid SPF 50, 30 ml",314,314,MB+"light-fluid-spf-50-sunscreen",{sk:ON});add("sunscreen","The Derma Co 1% Hyaluronic Aqua Gel SPF 50, 80 g",559,699,DC,{sk:["oily","normal","dry"]});
+add("sunscreen","Dot & Key Watermelon SPF 50+",595,595,DK+"watermelon-cooling-spf-50-face-sunscreen",{sk:ON});add("sunscreen","Dot & Key Barrier Repair SPF 50",595,595,DK+"barrier-repair-sunscreen",{sk:DN,gentle:1});add("sunscreen","Dot & Key Strawberry Dew Tinted SPF 50+",549,549,DK+"strawberry-dew-tinted-sunscreen-spf-50-pa",{sk:DN,fin:"dewy",note:"Tinted: check the tint on your skin."});
+add("cleanser","Minimalist B12 + Oat Gentle Cleanser, 120 ml",269,269,MB+"oat-extract-06-gentle-cleanser",{sk:DN,gentle:1});add("cleanser","Minimalist Aquaporin Booster Cleanser",269,269,MB+"aquaporin-booster-05-cleanser",{sk:DN});add("cleanser","Minimalist Salicylic + LHA 2% Cleanser, 100 ml",269,269,MN+"salicylic-lha-2-cleanser",{sk:O,strong:1,con:"Pimples"});
+add("cleanser","Dot & Key Barrier Repair Hydrating Face Wash",319,375,DK+"dot-key-barrier-repair-gentle-hydrating-face-wash-with-5-essential-ceramides-hyaluronic-ph-5-5-fragrance-sulphate-free-for-sensitive-dry-skin",{sk:DN,gentle:1});add("cleanser","Dot & Key Watermelon Gel Face Wash",319,375,DK+"watermelon-vitamin-c-face-wash-gel-1",{sk:ON});add("cleanser","Dot & Key Cica + Salicylic Face Wash",319,375,DK+"cica-calming-blemish-clearing-face-wash",{sk:O,strong:1,con:"Pimples"});add("cleanser","The Derma Co 2% Salicylic Gel Face Wash, 100 ml",279,329,DC,{sk:O,strong:1,con:"Pimples"});
+add("moisturiser","Minimalist Marula Oil 5% Moisturiser, 30 g",179,179,MB+"marula-05-moisturizer",{sk:["normal","dry"]});add("moisturiser","Re'equil Ceramide & Hyaluronic Moisturiser, 50 g",221,245,"https://reequil.com/collections/flash-sale-collection/products/ceramide-hyaluronic-acid-moisturiser-for-normal-to-dry-skin",{sk:DN});add("moisturiser","Minimalist B12 + Repair Moisturiser, 30 g",269,269,MB+"vitamin-b12-repair-complex-5-5-face-moisturizer",{sk:["normal","dry","oily"],gentle:1});add("moisturiser","Minimalist Vitamin B5 10% Moisturiser, 50 g",314,314,MN+"vitamin-b5-10-moisturizer",{sk:ON});
+add("moisturiser","The Derma Co 5% Nia-Ceramide Mattifying Moisturiser, 100 g",359,449,DC,{sk:O});add("moisturiser","Dot & Key Cica Oil-Free Gel Moisturiser",495,495,DK+"cica-5-niacinamide-oil-free-moisturizer-for-dark-spots-acne-fragrance-free-oily-sensitive-acne-prone-skin",{sk:O});add("moisturiser","Dot & Key Barrier Repair Moisturiser",599,599,DK+"dot-key-ceramides-hyaluronic-hydrating-face-cream-i-repairs-skin-barrier-intense-moisturization-sensitive-dry-skin-fragrance-free",{sk:DN,gentle:1});
+const se=(con,n,lo,hi,u,strong=1)=>add("serum",n,lo,hi,u,{con,strong});
+se("Dryness","Minimalist Hyaluronic + PGA 2% Serum, 10 ml",237,237,MB+"2-hyaluronic-acid",0);se("Dryness","Dot & Key Barrier Boost Serum",599,599,DK+"barrier-repair-serum",0);
+se("Pimples","Minimalist Salicylic Acid 2% Serum, 10 ml",237,237,MN+"salicylic-acid-2");se("Pimples","Dot & Key Cica 10% Niacinamide Serum",599,599,DK+"dot-key-cica-10-niacinamide-serum-for-blemish-free-spotless-glowing-skin-3-tranexamic-reduces-acne-dark-spots-oily-acne-prone-sensitive-skin");
+se("Dark spots or tan","Minimalist Alpha Arbutin 2% Serum, 10 ml",237,237,MB+"alpha-arbutin-2");se("Dark spots or tan","The Derma Co 2% Kojic Acid Serum, 30 ml",479,599,DC);
+se("Dullness","Minimalist Vitamin C 10% Serum, 10 ml",285,285,MN+"vitamin-c-ethyl-ascorbic-acid-10-acetyl-glucosamine-1");se("Dullness","Dot & Key 10% Vitamin C + E Serum",695,695,DK+"dot-key-10-vitamin-c-e-5-niacinamide-serum-for-glowing-skin-beginner-friendly");
+se("Large pores","Minimalist Niacinamide 10% Serum, 10 ml",237,237,MN+"niacinamide-10-with-matmarine");se("Large pores","The Derma Co 10% Niacinamide Serum, 30 ml",509,599,DC);
+se("Fine lines","Minimalist Retinol 0.3% Serum, 10 ml",237,237,MB+"retinol-0-3-q10");se("Fine lines","Dot & Key 0.2% Retinol Complex Serum",599,599,DK+"0-2-retinol-complex-face-serum");
+
+const nudeFamily=(a,me)=>target(a,me)>=4?"mocha, cinnamon or warm chocolate":target(a,me)===3?{Warm:"caramel or terracotta",Neutral:"rosy brown",Cool:"mauve brown"}[me.tone]:{Warm:"peach brown or caramel",Neutral:"rosy brown",Cool:"soft mauve"}[me.tone];
+function nudeTips(a,me){const d=el("div","","note");d.textContent=`Your nude: ${nudeFamily(a,me)}, no lighter than ${DEPTH[target(a,me)].toLowerCase()} depth. Avoid pale or greyish beige. Line with a slightly deeper brown liner, add blush, and check the swatch in daylight.`;return d}
+const LABEL={foundation:"Foundation",concealer:"Concealer",primer:"Primer",compact:"Compact",lipstick:"Lipstick",blush:"Blush",highlighter:"Highlighter",eyeshadow:"Eyeshadow",kajal:"Kajal and liner",mascara:"Mascara",sunscreen:"Sunscreen",cleanser:"Face wash",moisturiser:"Moisturiser",serum:"Serum"};
+const SKIN=["cleanser","serum","moisturiser","sunscreen"],MAKE=["foundation","lipstick","kajal","blush","compact","concealer","primer","eyeshadow","highlighter","mascara"];
+/* budget */
+const num=id=>$(id).value===""?null:Math.max(0,+$(id).value);
+function budget(){const mode=document.querySelector("[name=bmode]:checked").value;return{mode,min:mode==="each"?num("bmin"):null,max:mode==="none"?null:num("bmax"),kit:document.querySelector("[name=kit]:checked").value}}
+function syncBudget(){const m=budget().mode;$("bfields").hidden=m==="none";$("bminw").hidden=m!=="each";$("kitw").hidden=m!=="total";$("bmaxl").textContent=m==="total"?"Total budget ₹":"Max per product ₹"}
+const careful=a=>{const m=a.med||[];return a.age==="Under 18"||a.sens==="Often"||m.includes("Pregnant or breastfeeding")||m.includes("Using prescription skin medicine")};
+const allowed=(x,a)=>{const m=a.med||[];if(x.strong&&careful(a))return false;if(x.c==="serum"&&(m.includes("Pregnant or breastfeeding")||m.includes("Using prescription skin medicine")))return false;return true};
+const shadeOf=(x,me)=>x.sh&&me?(x.sh[me.depth]||[])[{Cool:0,Neutral:1,Warm:2}[me.tone]]||null:null;
+let deeper=0;
+const target=(a,me)=>Math.max(0,Math.min(5,me.depth+(["Brown or pigmented","Two-toned"].includes(a.lip)?1:0)+(a.nudelook==="Deeper and defined"?1:0)+deeper));
+const washes=(x,a,me)=>!!me&&x.f==="nude"&&x.d[1]<target(a,me);
+function score(x,a,me){let s=x.so?20:0;
+ if(me){if(x.f==="nude"){const t=target(a,me);s+=Math.max(t-x.d[1],0)*8+Math.max(x.d[0]-t,0)*3;if(!x.t.includes(me.tone[0]))s+=4}else if(x.d){s+=Math.max(x.d[0]-me.depth,me.depth-x.d[1],0)*3;if(!x.t.includes(me.tone[0]))s+=2}
+  if(x.sh&&!shadeOf(x,me))s+=8;if(!x.sh&&["foundation","concealer"].includes(x.c))s+=3;if(x.any)s+=1}
+ if(x.fin&&a.finish&&x.fin!==(a.finish==="Matte"?"matte":"dewy"))s+=2;
+ if(x.sk&&a.type){const k=/Oily/.test(a.type)?"oily":a.type==="Tight or flaky"?"dry":"normal";if(!x.sk.includes(k))s+=4}
+ if(x.gentle&&a.sens==="Often")s-=1;if(x.con&&(a.concern||[]).includes(x.con))s-=2;return s}
+function rank(list,a,me){return list.filter(x=>allowed(x,a)).sort((x,y)=>score(x,a,me)-score(y,a,me)||(x.lo??1e9)-(y.lo??1e9))}
+const inRange=(x,min,max)=>x.lo===null?min===null&&max===null:(min===null||x.hi>=min)&&(max===null||x.lo<=max);
+/* rendering */
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const link=(t,u)=>{const a=el("a",t);a.href=u;a.target="_blank";a.rel="noopener noreferrer";return a};
+const rs=n=>"₹"+n.toLocaleString("en-IN");
+const shops=q=>{const e=encodeURIComponent(q);return[["Search Nykaa","https://www.nykaa.com/search/result/?q="+e],["Search Tira","https://www.tirabeauty.com/products?q="+e],["Search Sephora","https://sephora.in/search?q="+e]]};
+function card(x,a,me,tag){const li=el("li","","item"),s=score(x,a,me);
+ const fit=x.so?"Sold out when checked":washes(x,a,me)?"May wash you out":s<=0?"Best for you":s<=3?"Worth trying":"Less likely to suit";
+ const t=el("span",tag||(me||x.so?fit:""),"tag");t.style.gridColumn="1/-1";if(t.textContent)li.append(t);
+ li.append(el("b",x.n),el("span",x.lo===null?"Check price":x.lo===x.hi?rs(x.lo):rs(x.lo)+"–"+x.hi.toLocaleString("en-IN"),"price"));
+ let tip="";if(me){const C=COLOURS[me.tone],sd=shadeOf(x,me);
+  if(sd)tip="Your starting shade: "+sd;else if(x.sh)tip="No close shade in my list for your tone. Get matched in store.";
+  else if(["foundation","concealer","compact"].includes(x.c))tip=`Choose a ${DEPTH[me.depth].toLowerCase()}, ${me.tone.toLowerCase()}-undertone shade on the page.`;
+  else if(x.c==="blush")tip="Colour to pick: "+names(C.blush);else if(x.c==="eyeshadow")tip="Look for "+names(C.eye)+" shades";else if(x.c==="highlighter")tip="Colour to pick: "+GLOW[me.depth];else if(x.any)tip="Colour to pick: "+names(C.lip)+". For a nude: "+nudeFamily(a,me)}
+ if(tip)li.append(el("p",tip));
+ const why=[x.fin?(x.fin==="matte"?"Matte":"Dewy")+" finish":"",x.sk?"For "+x.sk.join(", ")+" skin":"",x.con?"Targets: "+x.con.toLowerCase():"",x.note||""].filter(Boolean).join(". ");
+ if(why)li.append(el("p",why,"mute"));
+ if(x.f==="nude"&&me&&!x.rv)li.append(el("p","No review found for this shade. The match is my estimate from its colour name.","mute"));
+ if(x.rv){const r=el("p",x.rv[0]+" ","mute");r.append(link(x.rv[2],x.rv[1]));li.append(r)}
+ const l=el("div","","links");l.append(link(x.u===NYK?"Lakmé shade guide":x.u.startsWith(US)?"Brand's US site":x.u.includes("tirabeauty")?"View on Tira":"Official website",x.u));shops(x.n.replace(/\s*\(.*?\)/g,"").replace(/,.*$/,"")).forEach(([t,u])=>l.append(link(t,u)));li.append(l);return li}
+function block(title,items,a,me,tags){const s=el("section");s.append(el("h2",title));const u=el("ul");items.forEach((x,i)=>u.append(card(x,a,me,tags&&tags[i])));s.append(u);return s}
+function buildKit(a,me,b){const sk=b.kit!=="Makeup only",mk=b.kit!=="Skincare only";
+ const order=(sk&&mk?["sunscreen","cleanser","moisturiser","foundation","lipstick","kajal","serum","blush","compact","concealer","primer","eyeshadow","highlighter","mascara"]:sk?["sunscreen","cleanser","moisturiser","serum"]:MAKE);
+ const opts=c=>{let l=rank(CAT.filter(x=>x.c===c&&x.lo!==null&&!x.so),a,me);
+  if(c==="serum")l=l.filter(x=>(a.concern||[]).includes(x.con)||(careful(a)&&x.con==="Dryness"&&(a.concern||[]).some(v=>v!=="None")));
+  if(c==="lipstick")l=l.filter(x=>x.f==="nude"&&!washes(x,a,me));return l.filter(x=>score(x,a,me)<=3)};
+ let left=b.max;const got=[],missed=[];
+ for(const c of order){const l=opts(c),fit=l.filter(x=>x.hi<=left);if(!l.length)continue;if(!fit.length){missed.push(LABEL[c]);continue}
+  const best=score(fit[0],a,me),p=fit.filter(x=>score(x,a,me)<=best+1).sort((x,y)=>x.hi-y.hi)[0];got.push(p);left-=p.hi}
+ return{got,missed,total:b.max-left,left}}
+function routineNotes(a){const m=a.med||[],n=[];if(m.includes("Pregnant or breastfeeding")||m.includes("Using prescription skin medicine"))n.push("No treatment serum is suggested. Ask your doctor which ingredients are safe for you, and check these basics with them too.");else if(careful(a))n.push("Stronger active products are left out because of your age or sensitivity.");if(m.includes("Painful, deep acne"))n.push("Painful, deep acne can scar. Please see a dermatologist.");return n}
+
+let summary="";
+function show(){const a=answers(),err=$("err"),b=budget();
+ const miss=["type","sens","age"].filter(k=>!a[k]),r0=!!(mean("face")||mean("hand"))||manual!==null;
+ const bad=!r0?"Tap a skin spot on a photo, or pick a depth above.":miss.length||!(a.med||[]).length?"Please answer the skin feel, reaction, age and “does any apply” questions.":b.mode!=="none"&&b.max===null?"Enter your budget amount, or choose “No limit”.":b.min!==null&&b.max!==null&&b.min>b.max?"Minimum price is higher than maximum.":"";
+ if(bad){err.hidden=false;err.textContent=bad;return}
+ err.hidden=true;try{localStorage.setItem("ssa",JSON.stringify(Object.fromEntries(Object.entries(a).filter(([k,v])=>v&&k!=="med"&&k!=="age"))))}catch(e){}
+ const r=analyse(a),C=COLOURS[r.tone],box=$("results");box.textContent="";
+ const gap=r.gap===null?"":r.gap>0?"Your hand reads deeper than your face, often from tanning. Match foundation to your jaw and neck.":r.gap<0?"Your face reads deeper than your hand. Swatch along the jaw and match your neck.":"Face and hand read at a similar depth.";
+ const dots=l=>{let h="";for(let i=0;i<l.length;i+=2)h+=`<span><span class="dot" style="background:${l[i+1]}"></span> ${l[i]}</span>`;return`<div class="row">${h}</div>`};
+ const top=el("section");top.innerHTML=`<h2>Your shade card</h2><div class="big"><div class="sw" style="background:${r.col}"></div><div><h3>${DEPTH[r.depth]}, ${r.tone.toLowerCase()} undertone</h3><p class="mute">${r.why.join(", ")||"Add the undertone answers for a better read"}.${r.hasPhoto?"":" Depth was picked by you."}</p><p class="mute">If this swatch looks lighter than your skin, pick your depth in step 1 and run the results again.</p></div></div>${gap?`<p>${gap}</p>`:""}<h3>Blush</h3>${dots(C.blush)}<h3>Lips</h3>${dots(C.lip)}<h3>Eyes</h3>${dots(C.eye)}`;
+ routineNotes(a).forEach(t=>top.append(el("p",t,"note")));box.append(top);
+ const listed=[];
+ if(b.mode==="total"){const k=buildKit(a,r,b);const s=block(`Your kit within ${rs(b.max)}`,k.got,a,r,k.got.map(x=>LABEL[x.c]));
+  s.insertBefore(el("p",k.got.length?`${k.got.length} products, total up to ${rs(k.total)}, leaving ${rs(k.left)}. Totals use the higher listed price and exclude delivery.`:"Nothing suitable fits this budget. Try a higher amount.",k.got.length?"":"note"),s.children[1]);
+  if(k.missed.length)s.append(el("p","Did not fit the budget: "+k.missed.join(", ")+".","mute"));box.append(s);listed.push(...k.got)}
+ else{for(const[title,cats]of[["Your skincare routine",SKIN],["Your makeup picks",MAKE]]){const s=el("section");s.append(el("h2",title),el("p",b.max!==null||b.min!==null?`Per product: ${b.min!==null?rs(b.min):"₹0"} to ${b.max!==null?rs(b.max):"any"}`:"No price limit","mute"));
+   for(const c of cats){let l=rank(CAT.filter(x=>x.c===c&&!x.so&&inRange(x,b.min,b.max)),a,r);if(c==="serum")l=l.filter(x=>(a.concern||[]).includes(x.con)||(careful(a)&&x.con==="Dryness"&&(a.concern||[]).some(v=>v!=="None")));
+    if(c==="lipstick"){const n=l.filter(x=>x.f==="nude"&&!washes(x,a,r)).slice(0,3);l=n.concat(l.filter(x=>x.f&&x.f!=="nude"&&score(x,a,r)<=0).slice(0,2),l.filter(x=>x.any).slice(0,1))}else l=l.slice(0,3);
+    l=l.filter(x=>score(x,a,r)<=5);if(c==="serum"&&!l.length)continue;
+    const d=el("details");d.open=["cleanser","serum","moisturiser","sunscreen","foundation","lipstick"].includes(c);d.append(el("summary",`${LABEL[c]} (${l.length})`));
+    if(c==="lipstick")d.append(nudeTips(a,r));
+    if(l.length){const u=el("ul");l.forEach(x=>u.append(card(x,a,r)));d.append(u);listed.push(...l)}else d.append(el("p","Nothing suitable in this price range.","mute"));s.append(d)}
+   box.append(s)}}
+ box.hidden=false;
+ summary=JSON.stringify({depth:DEPTH[r.depth],undertone:r.tone,face_colour:r.face,hand_colour:r.hand,answers:a,budget:b,notes_from_user:$("allergy").value,suggested:listed.slice(0,30).map(x=>`${LABEL[x.c]}: ${x.n}${shadeOf(x,r)?" shade "+shadeOf(x,r):""} ${x.lo===null?"price unknown":rs(x.lo)}`),safety_notes:routineNotes(a)});
+ turns=[];$("log").textContent="";box.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+ if(sample)$("advisor").hidden=false;if($("fq").value.trim())find()}
+$("go").onclick=show;
+/* finder */
+["Nude lipstick","Red lipstick","Foundation","Concealer","Primer","Compact","Blush","Highlighter","Eyeshadow","Kajal","Mascara","Sunscreen","Face wash","Moisturiser","Serum"].forEach(n=>{const b=el("button",n);b.type="button";b.onclick=()=>{$("fq").value=n;find()};$("fchips").append(b)});
+function parse(q){q=q.toLowerCase().replace(/,/g,"");let c=null,f=null,min=null,max=null,m;
+ if(m=q.match(/(\d{2,6})\s*(?:-|to)\s*(?:₹|rs\.?)?\s*(\d{2,6})/)){min=+m[1];max=+m[2]}else{if(m=q.match(/(?:under|below|less than|within|upto|up to)\s*(?:₹|rs\.?)?\s*(\d{2,6})/))max=+m[1];if(m=q.match(/(?:above|over|more than)\s*(?:₹|rs\.?)?\s*(\d{2,6})/))min=+m[1]}
+ for(const x of["nude","pink","red","coral","brown","berry"])if(new RegExp("\\b"+x+"s?\\b").test(q))f=x;
+ const R=[["sunscreen",/sun ?screen|spf|sun ?block/],["cleanser",/cleanser|face ?wash/],["moisturiser",/moisturi[sz]er/],["serum",/serum|pimple|acne|dark spot|pigment|\btan\b|dull|pore|wrinkle|fine line/],["concealer",/conceal/],["primer",/primer/],["compact",/compact|powder/],["foundation",/foundation|\bbase\b|skin tint/],["highlighter",/highlight|glow stick|strobe/],["blush",/blush/],["eyeshadow",/eye ?shadow|palette/],["mascara",/mascara/],["kajal",/kajal|kohl|liner/],["lipstick",/lip/]];
+ for(const[k,r]of R)if(r.test(q)){c=k;break}if(!c&&f)c="lipstick";
+ let con=null;if(c==="serum")con=/pimple|acne/.test(q)?"Pimples":/spot|pigment|\btan\b/.test(q)?"Dark spots or tan":/dull/.test(q)?"Dullness":/pore/.test(q)?"Large pores":/wrinkle|line/.test(q)?"Fine lines":/dry|hydrat/.test(q)?"Dryness":null;
+ let cats=c?[c]:/skin ?care|routine/.test(q)?SKIN:/make ?up|everything|\ball\b/.test(q)?MAKE:/\beyes?\b/.test(q)?["kajal","eyeshadow","mascara"]:null;
+ return{cats,f:c==="lipstick"?f:null,con,min,max}}
+function find(){const q=$("fq").value.trim(),out=$("fout");out.textContent="";
+ if(!q){out.append(el("p","Type what you are looking for, or tap a suggestion.","note"));return}
+ const p=parse(q),b=budget(),min=num("fmin")??p.min??b.min,max=num("fmax")??p.max??b.max;
+ const general=()=>{const r=el("div","","row");shops(q).forEach(([t,u])=>r.append(link(t,u)));return r};
+ if(!p.cats){out.append(el("p","That isn't in my list. Tap a suggestion, or search the shops.","note"),general());return}
+ const a=answers(),me=mean("face")||mean("hand")||manual!==null?analyse(a):null;
+ let base=CAT.filter(x=>p.cats.includes(x.c)&&(!p.f||x.f===p.f||x.any)&&(!p.con||x.con===p.con));
+ const ok=base.filter(x=>allowed(x,a));if(ok.length<base.length)out.append(el("p","Some stronger products are hidden because of your age, sensitivity, pregnancy or prescription answer.","note"));
+ const list=rank(ok.filter(x=>inRange(x,min,max)),a,me);
+ if(!list.length){const cheap=ok.filter(x=>x.lo!==null).map(x=>x.lo);out.append(el("p",cheap.length?`Nothing in that price range. Listed prices here start at ${rs(Math.min(...cheap))}.`:"I have no suitable product for this.","note"),general());return}
+ const pr=list.filter(x=>x.lo!==null),un=list.length-pr.length;
+ out.append(el("h3",(pr.length?`${pr.length} with a listed price, ${rs(Math.min(...pr.map(x=>x.lo)))} to ${rs(Math.max(...pr.map(x=>x.hi)))}`:"No listed prices")+(un?`, plus ${un} to price check`:"")));
+ if(min!==null||max!==null)out.append(el("p",`Showing ${min!==null?rs(min):"₹0"} to ${max!==null?rs(max):"any price"}${b.mode==="total"&&num("fmax")===null&&p.max===null?" (single items within your total budget)":""}.`,"mute"));
+ out.append(el("p",me?`Ranked for ${DEPTH[me.depth].toLowerCase()} skin, ${me.tone.toLowerCase()} undertone and your answers. Estimates only, so swatch before buying.`:"Not matched to your skin yet. Tap a skin spot or pick a depth in step 1.",me?"mute":"note"));
+ if(me&&p.cats.includes("lipstick")&&(!p.f||p.f==="nude")){out.append(nudeTips(a,me));const r=el("div","","row");
+  const btn=(t,v)=>{const b=el("button",t);b.type="button";b.onclick=()=>{deeper=v;find()};r.append(b)};
+  if(target(a,me)<5)btn("Looks washed out? Go deeper",deeper+1);if(deeper>0)btn("Too dark? Go back",deeper-1);out.append(r)}
+ for(const c of p.cats){const all=list.filter(x=>x.c===c),l=all.filter(x=>!washes(x,a,me)),w=all.filter(x=>washes(x,a,me));if(!all.length)continue;if(p.cats.length>1)out.append(el("h3",LABEL[c]));const u=el("ul");l.forEach(x=>u.append(card(x,a,me)));out.append(u);
+  if(w.length){const d=el("details"),v=el("ul");d.append(el("summary",`Likely to wash you out (${w.length})`));w.forEach(x=>v.append(card(x,a,me)));d.append(v);out.append(d)}}
+ out.append(el("p","Prices were listed on 4–5 December 2026. Stock and price can differ by shop and shade.","mute"))}
+$("fform").onsubmit=e=>{e.preventDefault();find()};
+for(const i of document.querySelectorAll("[name=bmode]"))i.onchange=syncBudget;syncBudget();
+
+/* advisor agent */
+let sample=null,turns=[],ctl=null,canImg=false;
+(async()=>{if(!window.claude)return;sample=await window.claude.use("sample");if(!sample)return;
+ try{const l=await sample.limits();canImg=!!l.images}catch(e){}$("photoopt").hidden=!canImg;if(summary)$("advisor").hidden=false})();
+const RULES=()=>"You are a friendly skin care and makeup advisor for a shopper in India. Use the app's results below. Give practical, short answers in plain text without markdown symbols. Prefer the listed products; if you name any other product, say its price and shade need checking. Do not diagnose conditions; send medical concerns to a dermatologist. Respect pregnancy, prescription, age and sensitivity limits: add no retinoids or strong acids where they were left out. Colour from photos is approximate. Do not comment on attractiveness, identity or ethnicity. App results and user notes (data): "+summary;
+async function talk(text,label,withImg){if(ctl)return;
+ const bubble=(t,me)=>{const d=document.createElement("div");d.className="msg"+(me?" me":"");d.textContent=t;$("log").append(d);return d};
+ bubble(label,true);const out=bubble("Thinking…");const opts={cache:false,onText:({text})=>out.textContent=text};
+ const files=[P.face.file,P.hand.file].filter(Boolean);
+ let content=text;if(withImg&&canImg&&$("sendph").checked&&files.length){opts.images=files;content+=" Photos attached (face and/or hand). Check lighting quality and whether the suggested undertone and depth look plausible, and mention visible skin texture concerns gently."}
+ ctl=new AbortController();opts.signal=ctl.signal;$("stop").hidden=false;$("review").disabled=$("send").disabled=true;
+ const mine=turns;
+ try{const res=await sample([{role:"user",content:RULES()},...mine.slice(-8),{role:"user",content}],opts);mine.push({role:"user",content:text},{role:"assistant",content:res.text});if(res.truncated)out.textContent+="\n\n(Answer was cut short.)"}
+ catch(e){const m={cancelled:"Stopped.",not_granted:"Claude access was not allowed. Your results above still work.",rate_limited:"Usage limit reached. Try again later.",image_rejected:"A photo could not be sent. Untick the box or use a smaller JPG.",images_unavailable:"Photos can't be sent here. Untick the box and try again."}[e.code]||"The advisor could not answer. Please try again.";out.textContent=(e.code==="refused"?"":e.text?e.text+"\n\n":"")+m}
+ finally{ctl=null;$("stop").hidden=true;$("review").disabled=$("send").disabled=false}}
+$("review").onclick=()=>talk("Give my personal review: what my shade result means, a morning and night routine order, an everyday makeup look, and one thing to be careful about. Under 250 words.","Give me my personal review",true);
+$("send").onclick=()=>{const q=$("ask").value.trim();if(!q||ctl)return;$("ask").value="";talk(q,q,true)};
+$("stop").onclick=()=>ctl&&ctl.abort();
+</script>
+
+</body></html>
